@@ -1,36 +1,40 @@
 package com.ejemplos.ProyectoTareasApplication;
 
+
 import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
-
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
 import java.io.IOException;
-
+import javafx.scene.Node;
+@Component
 public class InicioControlador {
-    public Button btnContinuar;
-    public Button btnSalir;
-
-    public void onActionSalir(ActionEvent actionEvent) {
-        Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
-        WindowEvent closeEvent = new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST);
-        stage.fireEvent(closeEvent);
+    @Autowired
+    private ApplicationContext applicationContext;
+    @FXML
+    private void onActionIrATareasVista(ActionEvent event) throws IOException {
+        FXMLLoader loader =
+                new FXMLLoader(getClass().getResource("/TareasVista.fxml"));
+        loader.setControllerFactory(applicationContext::getBean);
+        Parent root = loader.load();
+        Stage stage = (Stage) ((Node)
+                event.getSource()).getScene().getWindow();
+        stage.setScene(new Scene(root, 600, 400));
+    }
+    @FXML
+    private void onActionSalir(ActionEvent event) {
+        Stage stage = (Stage) ((Node)
+                event.getSource()).getScene().getWindow();
+// Dispara el evento de cierre para mostrar el diálogo de confirmación
+        stage.fireEvent(new WindowEvent(stage,
+                WindowEvent.WINDOW_CLOSE_REQUEST));
     }
 
-    public void onActionIrATareasVista(ActionEvent actionEvent) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/ejemplos/demotonocoffepot/TareasVista.fxml"));
-            Parent root = loader.load();
-            Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
-            Scene scene = new Scene(root);
-            stage.setScene(scene);
-            stage.show();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
 }
+

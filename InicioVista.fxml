@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+
+<GridPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="334.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ejemplos.ProyectoTareasApplication.InicioControlador">
+  <columnConstraints>
+    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+  </columnConstraints>
+  <rowConstraints>
+    <RowConstraints maxHeight="301.6000122070312" minHeight="10.0" prefHeight="263.1999877929687" vgrow="SOMETIMES" />
+    <RowConstraints maxHeight="263.0000061035156" minHeight="10.0" prefHeight="66.4000122070313" vgrow="SOMETIMES" />
+    <RowConstraints maxHeight="128.60001220703128" minHeight="3.799993896484409" prefHeight="35.00000610351566" vgrow="SOMETIMES" />
+  </rowConstraints>
+   <children>
+      <Label prefHeight="58.0" prefWidth="335.0" text="Bienvenido a nuestro gestionador de tareas" />
+      <HBox prefHeight="183.0" prefWidth="334.0" GridPane.rowIndex="1">
+         <children>
+            <Button fx:id="btnContinuar" mnemonicParsing="false" onAction="#onActionIrATareasVista" prefHeight="26.0" prefWidth="364.0" text="Continuar">
+               <opaqueInsets>
+                  <Insets />
+               </opaqueInsets>
+            </Button>
+         </children>
+      </HBox>
+      <HBox prefHeight="176.0" prefWidth="334.0" GridPane.rowIndex="2">
+         <children>
+            <Button fx:id="btnSalir" mnemonicParsing="false" onAction="#onActionSalir" prefHeight="26.0" prefWidth="372.0" text="Salir" />
+         </children>
+      </HBox>
+   </children>
+</GridPane>
