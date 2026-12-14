@@ -13,24 +13,33 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<GridPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="402.0" prefWidth="636.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ejemplos.ProyectoTareasApplication.TareasControlador">
-  <columnConstraints>
-      <ColumnConstraints hgrow="SOMETIMES" maxWidth="237.40001831054687" minWidth="10.0" prefWidth="24.933333969116212" />
-    <ColumnConstraints hgrow="SOMETIMES" maxWidth="299.46668472290037" minWidth="10.0" prefWidth="195.60004272460938" />
-      <ColumnConstraints hgrow="SOMETIMES" maxWidth="299.46668472290037" minWidth="7.333377075195301" prefWidth="14.333361816406267" />
-      <ColumnConstraints hgrow="SOMETIMES" maxWidth="351.20002441406245" minWidth="10.0" prefWidth="229.8000427246094" />
-      <ColumnConstraints hgrow="SOMETIMES" maxWidth="162.19995117187494" minWidth="5.8000061035156705" prefWidth="12.200000000000045" />
-    <ColumnConstraints hgrow="SOMETIMES" maxWidth="162.19995117187494" minWidth="10.0" prefWidth="132.7999755859375" />
-      <ColumnConstraints hgrow="SOMETIMES" maxWidth="162.19995117187494" minWidth="10.0" prefWidth="24.800024414062477" />
-  </columnConstraints>
-  <rowConstraints>
-    <RowConstraints maxHeight="105.60001220703126" minHeight="0.0" prefHeight="40.00000762939453" vgrow="SOMETIMES" />
-    <RowConstraints maxHeight="210.8" minHeight="10.0" prefHeight="125.60000305175781" vgrow="SOMETIMES" />
-      <RowConstraints maxHeight="187.80000915527347" minHeight="10.0" prefHeight="121.86667480468753" vgrow="SOMETIMES" />
-    <RowConstraints maxHeight="131.99999389648434" minHeight="10.0" prefHeight="109.33332519531251" vgrow="SOMETIMES" />
-      <RowConstraints maxHeight="131.99999389648434" minHeight="10.0" prefHeight="42.73334350585935" vgrow="SOMETIMES" />
-  </rowConstraints>
+<GridPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="440.0" prefWidth="700.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ejemplos.ProyectoTareasApplication.TareasControlador">
+   <columnConstraints>
+      <ColumnConstraints hgrow="SOMETIMES" maxWidth="237.40001831054687" minWidth="10.0" prefWidth="20.0" />
+      <ColumnConstraints hgrow="SOMETIMES" maxWidth="320.0" minWidth="10.0" prefWidth="215.0" />
+      <ColumnConstraints hgrow="SOMETIMES" maxWidth="299.46668472290037" minWidth="7.333377075195301" prefWidth="14.0" />
+      <ColumnConstraints hgrow="SOMETIMES" maxWidth="360.0" minWidth="10.0" prefWidth="235.0" />
+      <ColumnConstraints hgrow="SOMETIMES" maxWidth="162.19995117187494" minWidth="5.8000061035156705" prefWidth="12.0" />
+      <ColumnConstraints hgrow="SOMETIMES" maxWidth="180.0" minWidth="10.0" prefWidth="160.0" />
+      <ColumnConstraints hgrow="SOMETIMES" maxWidth="162.19995117187494" minWidth="10.0" prefWidth="20.0" />
+   </columnConstraints>
+   <rowConstraints>
+      <RowConstraints maxHeight="105.60001220703126" minHeight="10.0" prefHeight="46.0" vgrow="SOMETIMES" />
+      <RowConstraints maxHeight="210.8" minHeight="10.0" prefHeight="125.0" vgrow="SOMETIMES" />
+      <RowConstraints maxHeight="187.80000915527347" minHeight="10.0" prefHeight="120.0" vgrow="SOMETIMES" />
+      <RowConstraints maxHeight="131.99999389648434" minHeight="10.0" prefHeight="100.0" vgrow="SOMETIMES" />
+      <RowConstraints maxHeight="131.99999389648434" minHeight="10.0" prefHeight="46.0" vgrow="SOMETIMES" />
+   </rowConstraints>
    <children>
+      <!-- 1. Búsqueda por título[span_8](start_span)[span_8](end_span) -->
+      <HBox alignment="CENTER_LEFT" spacing="6.0" GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="0">
+         <children>
+            <TextField fx:id="txtBuscarTitulo" prefHeight="28.0" prefWidth="230.0" promptText="Buscar por título..." style="-fx-background-color: #89B4FA;" />
+            <Button fx:id="btnBuscar" mnemonicParsing="false" onAction="#onActionBuscar" prefHeight="28.0" prefWidth="75.0" style="-fx-background-color: #89CFF0;" text="Buscar" />
+            <Button fx:id="btnMostrarTodas" mnemonicParsing="false" onAction="#onActionMostrarTodas" prefHeight="28.0" prefWidth="105.0" style="-fx-background-color: #89CFF0;" text="Mostrar todas" />
+         </children>
+      </HBox>
+
       <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.rowSpan="3">
          <children>
             <ListView fx:id="lstVwListaDeTareas" prefHeight="342.0" prefWidth="236.0" />
@@ -78,7 +87,7 @@
             <HBox prefHeight="29.0" prefWidth="133.0" />
             <HBox prefHeight="59.0" prefWidth="86.0">
                <children>
-                  <Button fx:id="btnNuevaTarea" mnemonicParsing="false" onAction="#onActionNuevaTarea" prefHeight="34.0" prefWidth="121.0" text="Nuevas tareas">
+                  <Button fx:id="btnNuevaTarea" mnemonicParsing="false" onAction="#onActionNuevaTarea" prefHeight="34.0" prefWidth="135.0" style="-fx-background-color: #89CFF0;" text="Nuevas tareas">
                      <HBox.margin>
                         <Insets />
                      </HBox.margin>
@@ -87,25 +96,42 @@
             </HBox>
             <HBox prefHeight="68.0" prefWidth="86.0">
                <children>
-                  <Button fx:id="btnModificar" mnemonicParsing="false" onAction="#onActionModificar" prefHeight="34.0" prefWidth="121.0" text="Modificar" />
+                  <Button fx:id="btnModificar" mnemonicParsing="false" onAction="#onActionModificar" prefHeight="34.0" prefWidth="135.0" style="-fx-background-color: #89CFF0;" text="Modificar" />
                </children>
             </HBox>
             <HBox prefHeight="67.0" prefWidth="133.0">
                <children>
-                  <Button fx:id="btnEliminar" mnemonicParsing="false" onAction="#onActionEliminar" prefHeight="34.0" prefWidth="121.0" text="Eliminar" />
+                  <Button fx:id="btnEliminar" mnemonicParsing="false" onAction="#onActionEliminar" prefHeight="34.0" prefWidth="135.0" style="-fx-background-color: #89CFF0;" text="Eliminar" />
                </children>
             </HBox>
             <HBox prefHeight="62.0" prefWidth="133.0">
                <children>
-                  <Button fx:id="btnGuardar" mnemonicParsing="false" onAction="#onActionGuardar" prefHeight="34.0" prefWidth="121.0" text="Guardar" />
+                  <Button fx:id="btnGuardar" mnemonicParsing="false" onAction="#onActionGuardar" prefHeight="34.0" prefWidth="135.0" style="-fx-background-color: #89CFF0;" text="Guardar" />
                </children>
             </HBox>
             <HBox prefHeight="55.0" prefWidth="133.0">
                <children>
-                  <Button fx:id="btnSalir" mnemonicParsing="false" onAction="#onActionSalir" prefHeight="34.0" prefWidth="121.0" text="Salir" />
+                  <Button fx:id="btnSalir" mnemonicParsing="false" onAction="#onActionSalir" prefHeight="34.0" prefWidth="135.0" style="-fx-background-color: #89CFF0;" text="Salir" />
                </children>
             </HBox>
          </children>
       </VBox>
+
+      <!-- 2. Filtro por estado y Label[span_9](start_span)[span_9](end_span) -->
+      <HBox alignment="CENTER_LEFT" spacing="6.0" GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="4">
+         <children>
+            <Button fx:id="btnTodas" mnemonicParsing="false" onAction="#onActionTodas" style="-fx-background-color: #89CFF0;" text="Todas" />
+            <Button fx:id="btnPendientes" mnemonicParsing="false" onAction="#onActionPendientes" style="-fx-background-color: #89CFF0;" text="Pendientes" />
+            <Button fx:id="btnRealizadas" mnemonicParsing="false" onAction="#onActionRealizadas" style="-fx-background-color: #89CFF0;" text="Realizadas" />
+            <Label fx:id="lblFiltroEstado" text="Mostrando: Todas" />
+         </children>
+      </HBox>
+
+      <!-- 7. Eliminar las tareas realizadas[span_10](start_span)[span_10](end_span) -->
+      <HBox alignment="CENTER_LEFT" GridPane.columnIndex="5" GridPane.rowIndex="4">
+         <children>
+            <Button fx:id="btnEliminarRealizadas" mnemonicParsing="false" onAction="#onActionEliminarRealizadas" prefHeight="30.0" prefWidth="145.0" style="-fx-background-color: #89CFF0;" text="Eliminar realizadas" />
+         </children>
+      </HBox>
    </children>
 </GridPane>

@@ -21,7 +21,6 @@ public class TareasControlador {
 
     @Autowired
     private TareasServicio tareasServicio;
-
     @FXML
     public ListView<Tarea> lstVwListaDeTareas;
     @FXML
@@ -40,23 +39,38 @@ public class TareasControlador {
     public Button btnGuardar;
     @FXML
     public Button btnSalir;
+    @FXML
+    public TextField txtBuscarTitulo;
+    @FXML
+    public Button btnBuscar;
+    @FXML
+    public Button btnMostrarTodas;
+    @FXML
+    public Button btnTodas;
+    @FXML
+    public Button btnPendientes;
+    @FXML
+    public Button btnRealizadas;
+    @FXML
+    public Label lblFiltroEstado;
+
+    @FXML
+    public Button btnEliminarRealizadas;
 
     private ObservableList<Tarea> observableList;
+    private boolean sincronizandoLista = false;
 
     @FXML
     public void initialize() {
-        // 1. Inicializar la ObservableList y vincularla con el ListView
         observableList = FXCollections.observableArrayList();
         lstVwListaDeTareas.setItems(observableList);
 
-        // 2. Cargar datos iniciales desde el servicio
-        if (tareasServicio != null) {
-            List<Tarea> tareasIniciales = tareasServicio.findAll();
-            observableList.addAll(tareasIniciales);
-        }
+        cargarTodasLasTareas();
 
-        // 3. Escuchador de cambios en la lista (agregar, eliminar y actualizar)
         observableList.addListener((ListChangeListener<Tarea>) change -> {
+            if (sincronizandoLista) {
+                return;
+            }
             while (change.next()) {
                 if (change.wasAdded()) {
                     for (Tarea tareaAgregada : change.getAddedSubList()) {
@@ -67,7 +81,7 @@ public class TareasControlador {
                     }
                 } else if (change.wasRemoved()) {
                     for (Tarea tareaRemovida : change.getRemoved()) {
-                        if (tareasServicio != null) {
+                        if (tareasServicio != null && tareaRemovida.getId() != null) {
                             tareasServicio.delete(tareaRemovida.getId());
                         }
                         lstVwListaDeTareas.getSelectionModel().clearSelection();
@@ -77,11 +91,7 @@ public class TareasControlador {
                     for (int i = change.getFrom(); i < change.getTo(); i++) {
                         Tarea tareaModificada = observableList.get(i);
                         if (tareasServicio != null) {
-                            try {
-                                tareasServicio.update(tareaModificada.getId(), tareaModificada);
-                            } catch (InterruptedException e) {
-                                throw new RuntimeException(e);
-                            }
+                            tareasServicio.update(tareaModificada.getId(), tareaModificada);
                         }
                         lstVwListaDeTareas.refresh();
                     }
@@ -89,7 +99,6 @@ public class TareasControlador {
             }
         });
 
-        // 4. Escuchador de cambios en la selección del ListView
         lstVwListaDeTareas.getSelectionModel().selectedItemProperty().addListener(
                 (ObservableValue<? extends Tarea> _, Tarea _, Tarea newValue) -> {
                     if (newValue != null) {
@@ -97,7 +106,7 @@ public class TareasControlador {
                         txtArDescripcion.setText(newValue.getDescripcion());
                         chkBxRealizada.setAllowIndeterminate(false);
                         chkBxRealizada.setIndeterminate(false);
-                        chkBxRealizada.setSelected(newValue.getRealizada());
+                        chkBxRealizada.setSelected(Boolean.TRUE.equals(newValue.getRealizada()));
 
                         txtFldTitulo.setDisable(true);
                         txtArDescripcion.setDisable(true);
@@ -120,6 +129,132 @@ public class TareasControlador {
                     }
                 }
         );
+    }
+
+    @FXML
+    public void onActionBuscar(ActionEvent actionEvent) {
+        if (tareasServicio == null) {
+            return;
+        }
+        String texto = txtBuscarTitulo != null && txtBuscarTitulo.getText() != null
+                ? txtBuscarTitulo.getText().trim()
+                : "";
+
+        if (texto.isEmpty()) {
+            cargarTodasLasTareas();
+            actualizarLabelFiltro("Mostrando: Todas");
+            return;
+        }
+
+        List<Tarea> resultados = tareasServicio.findByTituloContainingIgnoreCase(texto);
+        if (resultados.isEmpty()) {
+            mostrarAlerta(
+                    Alert.AlertType.INFORMATION,
+                    "Sin resultados",
+                    "No se encontraron tareas con el texto: \"" + texto + "\"."
+            );
+        } else {
+            reemplazarItemsLista(resultados);
+            actualizarLabelFiltro("Mostrando: Búsqueda \"" + texto + "\" (" + resultados.size() + ")");
+        }
+    }
+
+    @FXML
+    public void onActionMostrarTodas(ActionEvent actionEvent) {
+        if (txtBuscarTitulo != null) {
+            txtBuscarTitulo.clear();
+        }
+        cargarTodasLasTareas();
+        actualizarLabelFiltro("Mostrando: Todas");
+    }
+
+    @FXML
+    public void onActionTodas(ActionEvent actionEvent) {
+        cargarTodasLasTareas();
+        actualizarLabelFiltro("Mostrando: Todas");
+    }
+
+    @FXML
+    public void onActionPendientes(ActionEvent actionEvent) {
+        if (tareasServicio == null) {
+            return;
+        }
+        List<Tarea> pendientes = tareasServicio.findByRealizada(false);
+        reemplazarItemsLista(pendientes);
+        actualizarLabelFiltro("Mostrando: Pendientes (" + pendientes.size() + ")");
+    }
+
+    @FXML
+    public void onActionRealizadas(ActionEvent actionEvent) {
+        if (tareasServicio == null) {
+            return;
+        }
+        List<Tarea> realizadas = tareasServicio.findByRealizada(true);
+        reemplazarItemsLista(realizadas);
+        actualizarLabelFiltro("Mostrando: Realizadas (" + realizadas.size() + ")");
+    }
+
+    @FXML
+    public void onActionEliminarRealizadas(ActionEvent actionEvent) {
+        if (tareasServicio == null) {
+            return;
+        }
+
+        List<Tarea> realizadas = tareasServicio.findByRealizada(true);
+        if (realizadas.isEmpty()) {
+            mostrarAlerta(
+                    Alert.AlertType.INFORMATION,
+                    "Sin tareas realizadas",
+                    "No hay tareas realizadas para eliminar."
+            );
+            return;
+        }
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Por favor confirme la acción");
+        alert.setHeaderText("¿Eliminar " + realizadas.size() + " tarea(s) realizada(s)?");
+        alert.setContentText("Solo se eliminarán las tareas marcadas como realizadas.");
+
+        Optional<ButtonType> resp = alert.showAndWait();
+        if (resp.isPresent() && resp.get() == ButtonType.OK) {
+            for (Tarea tarea : realizadas) {
+                tareasServicio.delete(tarea.getId());
+            }
+            cargarTodasLasTareas();
+            actualizarLabelFiltro("Mostrando: Todas");
+        }
+    }
+
+    private void reemplazarItemsLista(List<Tarea> nuevasTareas) {
+        if (tareasServicio != null && observableList != null) {
+            sincronizandoLista = true;
+            try {
+                observableList.setAll(nuevasTareas);
+            } finally {
+                sincronizandoLista = false;
+            }
+            lstVwListaDeTareas.getSelectionModel().clearSelection();
+        }
+    }
+
+    private void cargarTodasLasTareas() {
+        if (tareasServicio != null) {
+            reemplazarItemsLista(tareasServicio.findAll());
+        }
+    }
+
+    private void actualizarLabelFiltro(String texto) {
+        if (lblFiltroEstado != null) {
+            lblFiltroEstado.setText(texto);
+        }
+    }
+
+    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+        Alert alert = new Alert(tipo);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(mensaje);
+        alert.showAndWait();
     }
 
     @FXML
@@ -162,11 +297,9 @@ public class TareasControlador {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Por favor confirme la acción");
         alert.setHeaderText("¿" + pregunta + "?");
-        alert.setContentText("Elige tu respuesta.0");
+        alert.setContentText("Elige tu respuesta.");
         Optional<ButtonType> resp = alert.showAndWait();
-        if (resp.isPresent() && resp.get() == ButtonType.OK)
-            return true;
-        return false;
+        return resp.isPresent() && resp.get() == ButtonType.OK;
     }
 
     @FXML
@@ -187,22 +320,17 @@ public class TareasControlador {
         reseleccionar();
     }
 
-    // --- FORZAR NOTIFICACIÓN A selectedItemProperty ---
     public void reseleccionar() {
         int selectedIndex = lstVwListaDeTareas.getSelectionModel().getSelectedIndex();
         if (selectedIndex >= 0) {
-            // 1. Forzar la deselección (Dispara el evento con newValue=null)
             lstVwListaDeTareas.getSelectionModel().clearSelection();
-            // 2. Forzar la re-selección (Dispara el evento con newValue=Tarea Actualizada)
             lstVwListaDeTareas.getSelectionModel().select(selectedIndex);
-            // 3. Redibujar el ListView (para mostrar los nuevos textos)
             lstVwListaDeTareas.refresh();
         } else {
             lstVwListaDeTareas.getSelectionModel().clearSelection();
         }
     }
 
-    @FXML
     public void onActionSalir(ActionEvent actionEvent) {
         Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
         WindowEvent closeEvent = new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST);
